@@ -2,7 +2,7 @@
 
 System context, use cases and preliminary components are the three required architecture views. This bundle was copied without changing its image or editable XML bytes from the project frontend architecture sources on 24 October 2026. It describes the overall local M2 integration and planned application modules, rather than asserting that every component is available in each repository.
 
-This backend checkout provides unavailable/demo providers only; the ONNX component belongs to a separate local integration. See the root implementation table.
+This backend provides unavailable, demo and ONNX providers; the trained model bundle is supplied separately. See the root implementation table.
 
 | Diagram | Preview | Editable diagrams.net source |
 |---|---|---|
