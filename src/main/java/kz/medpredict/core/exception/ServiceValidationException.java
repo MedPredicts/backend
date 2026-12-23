@@ -4,7 +4,6 @@ import java.util.Objects;
 import kz.medpredict.core.util.ErrorCode;
 import lombok.Getter;
 
-/** An application failure identified by a stable error code and a localizable message key. */
 public class ServiceValidationException extends RuntimeException {
     @Getter
     private final ErrorCode errorCode;

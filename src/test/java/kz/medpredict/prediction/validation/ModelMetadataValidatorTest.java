@@ -13,7 +13,7 @@ class ModelMetadataValidatorTest {
     @Test
     void rejectsInconsistentSchemasBeforeInference() {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
-            var validator = new ModelMetadataValidator(factory.getValidator());
+            var validator = TestValidators.metadata(factory.getValidator());
             var field = number("value", 0.0, 10.0);
             for (var fields : List.of(
                     List.of(field, field), List.of(number("constructor", null, null)),

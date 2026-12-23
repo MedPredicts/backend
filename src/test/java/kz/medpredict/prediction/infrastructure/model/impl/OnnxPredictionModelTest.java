@@ -10,9 +10,9 @@ import java.util.Map;
 import java.util.HashMap;
 import kz.medpredict.core.exception.InputValidationException;
 import kz.medpredict.core.exception.ModelUnavailableException;
+import kz.medpredict.prediction.infrastructure.model.ModelArtifactMetadataReader;
 import kz.medpredict.prediction.infrastructure.model.ModelArtifactMetadataTest;
-import kz.medpredict.prediction.validation.InputValidator;
-import kz.medpredict.prediction.validation.ModelMetadataValidator;
+import kz.medpredict.prediction.validation.TestValidators;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -120,6 +120,9 @@ class OnnxPredictionModelTest {
     }
 
     private OnnxPredictionModel createModel() {
-        return new OnnxPredictionModel(mapper, new ModelMetadataValidator(factory.getValidator()), new InputValidator(), directory.toString(), "");
+        var metadataReader = new ModelArtifactMetadataReader(TestValidators.metadata(factory.getValidator()));
+        var sessionFactory = new OnnxSessionFactory();
+        var loader = new OnnxModelLoader(mapper, metadataReader, sessionFactory, directory.toString(), "");
+        return new OnnxPredictionModel(loader, sessionFactory, new OnnxFeatureEncoder(), mapper, TestValidators.input());
     }
 }

@@ -19,7 +19,7 @@ public class PredictionCreateRequestValidator implements ConstraintValidator<Val
     @Override
     public boolean isValid(PredictionCreateRequest request, ConstraintValidatorContext context) {
         if (request == null) {
-            return true; // Required request bodies are enforced by Spring MVC.
+            return true;
         }
         context.disableDefaultConstraintViolation();
         try {

@@ -8,7 +8,7 @@ import kz.medpredict.prediction.model.dto.PredictionModelInfoResponse;
 import kz.medpredict.prediction.model.dto.PredictionResultResponse;
 import kz.medpredict.prediction.service.PredictionService;
 import kz.medpredict.prediction.validation.InputValidator;
-import kz.medpredict.prediction.validation.ModelMetadataValidator;
+import kz.medpredict.prediction.validation.TestValidators;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kz.medpredict.prediction.model.dto.PredictionCreateRequest;
@@ -25,9 +25,9 @@ import static org.mockito.Mockito.when;
 class PredictionServiceTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final PredictionModel model = mock(PredictionModel.class);
-    private final InputValidator validator = new InputValidator();
+    private final InputValidator validator = TestValidators.input();
     private final jakarta.validation.ValidatorFactory validatorFactory = jakarta.validation.Validation.buildDefaultValidatorFactory();
-    private final PredictionService service = new PredictionServiceImpl(model, validator, validatorFactory.getValidator(), new ModelMetadataValidator(validatorFactory.getValidator()));
+    private final PredictionService service = new PredictionServiceImpl(model, validator, validatorFactory.getValidator(), TestValidators.metadata(validatorFactory.getValidator()));
 
     @org.junit.jupiter.api.AfterEach
     void closeValidatorFactory() {

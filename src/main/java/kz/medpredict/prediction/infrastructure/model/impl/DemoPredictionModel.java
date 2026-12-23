@@ -37,7 +37,6 @@ public class DemoPredictionModel implements PredictionModel {
     }
 
     private static PredictionFieldResponse number(String key, String label, String unit) {
-        // Medical constraints must come from the agreed model schema.
         return new PredictionFieldResponse(key, label, "number", true, unit, null, null, null, null);
     }
 }

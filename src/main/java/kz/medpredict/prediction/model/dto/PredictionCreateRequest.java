@@ -8,7 +8,6 @@ import kz.medpredict.core.exception.InvalidRequestException;
 import kz.medpredict.prediction.validation.ValidPredictionInput;
 import lombok.EqualsAndHashCode;
 
-/** A flat JSON object whose fields are defined by the active model metadata. */
 @ValidPredictionInput
 @EqualsAndHashCode
 @Schema(description = "Flat model-specific input, without an envelope; metadata determines valid fields.")

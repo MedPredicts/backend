@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Optional: execute against the real exported artifact, never against a demo provider. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("onnx")
