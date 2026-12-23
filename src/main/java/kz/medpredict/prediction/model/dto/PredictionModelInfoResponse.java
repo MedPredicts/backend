@@ -36,7 +36,6 @@ public final class PredictionModelInfoResponse {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final Boolean demo;
 
-    // Copy collections so callers cannot mutate response state.
     public PredictionModelInfoResponse(String indicatorName, String unit, Integer decimalPlaces, String modelVersion, List<PredictionFieldResponse> fields) {
         this(indicatorName, unit, decimalPlaces, modelVersion, fields, null, null);
     }

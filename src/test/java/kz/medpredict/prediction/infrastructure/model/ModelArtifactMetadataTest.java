@@ -3,7 +3,7 @@ package kz.medpredict.prediction.infrastructure.model;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.validation.Validation;
-import kz.medpredict.prediction.validation.ModelMetadataValidator;
+import kz.medpredict.prediction.validation.TestValidators;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class ModelArtifactMetadataTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final jakarta.validation.ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
-    private final ModelMetadataValidator validator = new ModelMetadataValidator(factory.getValidator());
+    private final ModelArtifactMetadataReader reader = new ModelArtifactMetadataReader(TestValidators.metadata(factory.getValidator()));
 
     public static final String METADATA = """
             {"schemaVersion":1,"modelVersion":"synthetic-test-v1","sha256":"0000000000000000000000000000000000000000000000000000000000000000",
@@ -63,13 +63,13 @@ public class ModelArtifactMetadataTest {
         }
         ObjectNode incomplete = (ObjectNode) mapper.readTree(METADATA);
         incomplete.remove("featureOrder");
-        assertThatThrownBy(() -> ModelArtifactMetadata.read(incomplete, validator, ""))
+        assertThatThrownBy(() -> reader.read(incomplete, ""))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> ModelArtifactMetadata.read(null, validator, ""))
+        assertThatThrownBy(() -> reader.read(null, ""))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     private ModelArtifactMetadata read(String value, String version) throws Exception {
-        return ModelArtifactMetadata.read(mapper.readTree(value), validator, version);
+        return reader.read(mapper.readTree(value), version);
     }
 }

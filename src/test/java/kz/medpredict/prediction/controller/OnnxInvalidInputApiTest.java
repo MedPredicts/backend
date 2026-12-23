@@ -24,7 +24,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Uses a synthetic ONNX graph, so invalid-input behavior is checked without the trained bundle. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("onnx")
@@ -55,7 +54,6 @@ class OnnxInvalidInputApiTest {
                 .andExpect(jsonPath("$.demo").value(false));
     }
 
-    /** Domain bounds come from the synthetic metadata: age 18-79, bmi 10-60, cholesterol 1-12, glucose 2-20. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
             "age|17", "age|80", "age|52.5", "age|\"52\"", "age|null",

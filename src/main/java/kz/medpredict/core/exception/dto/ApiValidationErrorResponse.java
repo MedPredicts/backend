@@ -19,7 +19,6 @@ public final class ApiValidationErrorResponse {
     @Schema(description = "Ordered input definitions for metadata, or known-field violations for error responses.")
     private final List<FieldValidationErrorResponse> fields;
 
-    // Copy collections so callers cannot mutate response state.
     public ApiValidationErrorResponse(String error, List<FieldValidationErrorResponse> fields) {
         this.error = error;
         this.fields = fields == null ? null : List.copyOf(fields);

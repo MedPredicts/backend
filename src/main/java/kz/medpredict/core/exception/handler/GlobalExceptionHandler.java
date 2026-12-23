@@ -59,7 +59,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object body,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        // Preserve framework status and headers (e.g. Allow), but never expose its exception detail.
         ErrorCode code = status.is5xxServerError() ? ErrorCode.SYSTEM_ERROR : ErrorCode.INVALID_REQUEST;
         String message = status.is5xxServerError() ? MessageCode.SYSTEM_ERROR : MessageCode.INVALID_REQUEST;
         return new ResponseEntity<>(errorBody(code, message), headers, status);
@@ -67,7 +66,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Object> unexpected(Exception exception) {
-        // Bean Validation can wrap provider exceptions. Unwrap only recognized application failures.
         Throwable cause = exception;
         for (int depth = 0; cause != null && depth < 20; depth++, cause = cause.getCause()) {
             if (cause instanceof InputValidationException input) {
