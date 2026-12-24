@@ -12,6 +12,7 @@ import kz.medpredict.core.util.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -53,6 +54,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ServiceValidationException.class)
     ResponseEntity<ApiErrorResponse> serviceValidation(ServiceValidationException exception) {
         return ResponseEntity.status(exception.getErrorCode().getStatus())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(errorBody(exception.getErrorCode(), exception.getMessage(), exception.getArguments()));
     }
 
@@ -61,7 +63,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ErrorCode code = status.is5xxServerError() ? ErrorCode.SYSTEM_ERROR : ErrorCode.INVALID_REQUEST;
         String message = status.is5xxServerError() ? MessageCode.SYSTEM_ERROR : MessageCode.INVALID_REQUEST;
-        return new ResponseEntity<>(errorBody(code, message), headers, status);
+        return ResponseEntity.status(status)
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(errorBody(code, message));
     }
 
     @ExceptionHandler(Exception.class)
@@ -80,11 +85,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private ResponseEntity<Object> fieldErrors(List<FieldValidationErrorResponse> fields) {
         return ResponseEntity.status(ErrorCode.VALIDATION_ERROR.getStatus())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ApiValidationErrorResponse(ErrorCode.VALIDATION_ERROR.name(), fields));
     }
 
     private ResponseEntity<Object> response(ErrorCode code, String messageCode, Object... arguments) {
-        return ResponseEntity.status(code.getStatus()).body(errorBody(code, messageCode, arguments));
+        return ResponseEntity.status(code.getStatus())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(errorBody(code, messageCode, arguments));
     }
 
     private ApiErrorResponse errorBody(ErrorCode code, String messageCode, Object... arguments) {

@@ -1,0 +1,665 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MedPredict API",
+    "description": "Educational prediction API. Load model metadata before submitting input. The default provider is unavailable (503) until a trained model is connected. The explicit demo profile returns a labeled fixed example, not trained inference. Errors support ru, en and kk via Accept-Language; missing or unsupported languages use the configured default (ru unless overridden). Error codes and field names are stable.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Predictions",
+      "description": "Model metadata and explicit prediction requests"
+    }
+  ],
+  "paths": {
+    "/api/v1/predictions": {
+      "post": {
+        "tags": [
+          "Predictions"
+        ],
+        "summary": "Create a prediction from model-specific fields",
+        "description": "Validates against current model metadata. Demo returns 134.2 regardless of input and is explicitly labeled. No automatic retry or demo fallback occurs.",
+        "operationId": "createPrediction",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Error language: ru, en or kk; regional tags and language priorities are supported. Missing/unsupported languages use the configured default.",
+            "schema": {
+              "type": "string",
+              "example": "en"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionCreateRequest"
+              },
+              "examples": {
+                "Demo input only": {
+                  "description": "Demo input only",
+                  "value": {
+                    "age": 52,
+                    "sex": "male",
+                    "bmi": 27.4,
+                    "totalCholesterol": 5.6,
+                    "glucose": 5.9
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Prediction with actual model version and disclaimer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionResultResponse"
+                },
+                "examples": {
+                  "Fixed demo example": {
+                    "description": "Fixed demo example",
+                    "value": {
+                      "predictedValue": 134.2,
+                      "unit": "мм рт. ст.",
+                      "modelVersion": "demo-example",
+                      "disclaimer": "DEMO: фиксированный пример, не рассчитан по введённым данным. Не является диагнозом."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Known field failures use VALIDATION_ERROR; malformed JSON, wrong root shape or unknown keys use INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiValidationErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponse"
+                    }
+                  ]
+                },
+                "examples": {
+                  "English (en)": {
+                    "description": "English (en)",
+                    "value": {
+                      "error": "VALIDATION_ERROR",
+                      "fields": [
+                        {
+                          "field": "age",
+                          "message": "This field is required."
+                        }
+                      ]
+                    }
+                  },
+                  "Russian (ru)": {
+                    "description": "Russian (ru)",
+                    "value": {
+                      "error": "VALIDATION_ERROR",
+                      "fields": [
+                        {
+                          "field": "age",
+                          "message": "Обязательное поле."
+                        }
+                      ]
+                    }
+                  },
+                  "Kazakh (kk)": {
+                    "description": "Kazakh (kk)",
+                    "value": {
+                      "error": "VALIDATION_ERROR",
+                      "fields": [
+                        {
+                          "field": "age",
+                          "message": "Бұл өріс міндетті."
+                        }
+                      ]
+                    }
+                  },
+                  "Invalid request (en)": {
+                    "description": "Invalid request (en)",
+                    "value": {
+                      "error": "INVALID_REQUEST",
+                      "message": "Expected a JSON object with supported fields and valid values."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The Accept header excludes JSON; the error body is still JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable or incompatible metadata/output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "MODEL_UNAVAILABLE",
+                  "message": "No trained model is configured."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure; internal details are never returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "SYSTEM_ERROR",
+                  "message": "An unexpected server error occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model/info": {
+      "get": {
+        "tags": [
+          "Predictions"
+        ],
+        "summary": "Get the active model input schema",
+        "description": "Returns ordered fields, units, constraints and output precision. The default provider returns 503.",
+        "operationId": "getPredictionModelInfo",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Error language: ru, en or kk; regional tags and language priorities are supported. Missing/unsupported languages use the configured default.",
+            "schema": {
+              "type": "string",
+              "example": "en"
+            }
+          }
+        ],
+        "responses": {
+          "406": {
+            "description": "The Accept header excludes JSON; the error body is still JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable or incompatible metadata/output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "MODEL_UNAVAILABLE",
+                  "message": "No trained model is configured."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure; internal details are never returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "SYSTEM_ERROR",
+                  "message": "An unexpected server error occurred."
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Validated model metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionModelInfoResponse"
+                },
+                "examples": {
+                  "Demo metadata only": {
+                    "description": "Demo metadata only",
+                    "value": {
+                      "indicatorName": "Систолическое давление — фиксированный DEMO-пример",
+                      "unit": "мм рт. ст.",
+                      "decimalPlaces": 1,
+                      "modelVersion": "demo-example",
+                      "fields": [
+                        {
+                          "key": "age",
+                          "label": "Возраст",
+                          "type": "number",
+                          "required": true,
+                          "unit": "лет"
+                        },
+                        {
+                          "key": "sex",
+                          "label": "Пол",
+                          "type": "select",
+                          "required": true,
+                          "options": [
+                            {
+                              "value": "male",
+                              "label": "Мужской"
+                            },
+                            {
+                              "value": "female",
+                              "label": "Женский"
+                            }
+                          ]
+                        },
+                        {
+                          "key": "bmi",
+                          "label": "Индекс массы тела",
+                          "type": "number",
+                          "required": true,
+                          "unit": "кг/м²"
+                        },
+                        {
+                          "key": "totalCholesterol",
+                          "label": "Общий холестерин",
+                          "type": "number",
+                          "required": true,
+                          "unit": "ммоль/л"
+                        },
+                        {
+                          "key": "glucose",
+                          "label": "Глюкоза",
+                          "type": "number",
+                          "required": true,
+                          "unit": "ммоль/л"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "tags": [
+          "model-health-controller"
+        ],
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionModelStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model/status": {
+      "get": {
+        "tags": [
+          "model-health-controller"
+        ],
+        "operationId": "ready_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionModelStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "tags": [
+          "model-health-controller"
+        ],
+        "operationId": "live",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PredictionResultResponse": {
+        "type": "object",
+        "description": "A finite prediction with the version actually used and an educational disclaimer.",
+        "properties": {
+          "predictedValue": {
+            "type": "number",
+            "format": "double",
+            "description": "Finite numeric output; the demo profile always returns 134.2."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit supplied by the active metadata; not inferred or translated automatically.",
+            "minLength": 1
+          },
+          "modelVersion": {
+            "type": "string",
+            "description": "Version of the provider or artifact; prediction results use the version actually executed.",
+            "minLength": 1
+          },
+          "disclaimer": {
+            "type": "string",
+            "description": "Educational limitations, including explicit labeling for fixed demo responses.",
+            "minLength": 1
+          },
+          "predictionType": {
+            "type": "string",
+            "description": "Meaning of the output; estimated_current_measurement does not forecast future pressure."
+          },
+          "demo": {
+            "type": "boolean",
+            "description": "True only for an explicitly selected fixed demo provider."
+          }
+        },
+        "required": [
+          "disclaimer",
+          "modelVersion",
+          "unit"
+        ]
+      },
+      "ApiValidationErrorResponse": {
+        "type": "object",
+        "description": "Known-field validation errors; field names remain stable across languages.",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Stable machine-readable ErrorCode name; not localized.",
+            "enum": [
+              "VALIDATION_ERROR"
+            ],
+            "minLength": 1
+          },
+          "fields": {
+            "type": "array",
+            "description": "Ordered input definitions for metadata, or known-field violations for error responses.",
+            "items": {
+              "$ref": "#/components/schemas/FieldValidationErrorResponse"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "error",
+          "fields"
+        ]
+      },
+      "FieldValidationErrorResponse": {
+        "type": "object",
+        "description": "An input field name and a localized validation message.",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The known input key to which this error belongs.",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "description": "Localized safe text selected by Accept-Language, falling back to the configured default.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "description": "Stable machine-readable error code with a localized safe message.",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Stable machine-readable ErrorCode name; not localized.",
+            "enum": [
+              "INVALID_REQUEST",
+              "MODEL_UNAVAILABLE",
+              "SYSTEM_ERROR",
+              "VALIDATION_ERROR"
+            ],
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "description": "Localized safe text selected by Accept-Language, falling back to the configured default.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ]
+      },
+      "PredictionFieldOptionResponse": {
+        "type": "object",
+        "description": "A permitted category value and its display label.",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Category string sent in the request.",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "description": "Provider-supplied display label.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "PredictionFieldResponse": {
+        "type": "object",
+        "description": "One model input: number or select. Constraints and units depend on its type.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Unique input key: Latin letter followed by letters, digits or underscores; reserved names are forbidden.",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "description": "Provider-supplied display label.",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "description": "Input kind: number or select.",
+            "enum": [
+              "number",
+              "select"
+            ],
+            "minLength": 1,
+            "pattern": "number|select"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the input must be submitted."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit supplied by the active metadata; not inferred or translated automatically."
+          },
+          "min": {
+            "type": "number",
+            "format": "double",
+            "description": "Optional approved inclusive minimum for number inputs."
+          },
+          "max": {
+            "type": "number",
+            "format": "double",
+            "description": "Optional approved inclusive maximum for number inputs."
+          },
+          "integer": {
+            "type": "boolean",
+            "description": "Optional integer-only rule for number inputs."
+          },
+          "options": {
+            "type": "array",
+            "description": "Required nonempty unique categories for select inputs; absent for numeric fields.",
+            "items": {
+              "$ref": "#/components/schemas/PredictionFieldOptionResponse"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type"
+        ]
+      },
+      "PredictionModelInfoResponse": {
+        "type": "object",
+        "description": "Active model metadata used to render and validate the input form.",
+        "properties": {
+          "indicatorName": {
+            "type": "string",
+            "description": "Target display name supplied by the model provider.",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit supplied by the active metadata; not inferred or translated automatically.",
+            "minLength": 1
+          },
+          "decimalPlaces": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Display precision from 0 to 20; explicit null preserves original precision.",
+            "maximum": 20,
+            "minimum": 0
+          },
+          "modelVersion": {
+            "type": "string",
+            "description": "Version of the provider or artifact; prediction results use the version actually executed."
+          },
+          "fields": {
+            "type": "array",
+            "description": "Ordered input definitions for metadata, or known-field violations for error responses.",
+            "items": {
+              "$ref": "#/components/schemas/PredictionFieldResponse"
+            },
+            "minItems": 1
+          },
+          "predictionType": {
+            "type": "string",
+            "description": "Meaning of the numerical output; trained SBP models estimate a current measurement."
+          },
+          "demo": {
+            "type": "boolean",
+            "description": "True only for an explicitly selected fixed demo provider."
+          }
+        },
+        "required": [
+          "decimalPlaces",
+          "fields",
+          "indicatorName",
+          "unit"
+        ]
+      },
+      "PredictionModelStatusResponse": {
+        "type": "object",
+        "description": "Safe startup model status without internal paths or exception details.",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "modelVersion": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PredictionCreateRequest": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "description": "Flat input object. Keys, required fields, categories, units and numeric constraints come from GET /api/v1/model/info. Only keys declared by that metadata are accepted. Values are finite JSON numbers or category strings; null, arrays and objects are invalid. The example applies only to the demo provider, not future models."
+      }
+    }
+  }
+}
