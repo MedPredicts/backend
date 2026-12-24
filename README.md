@@ -126,6 +126,31 @@ Expected demo result: `predictedValue` 134.2 and `modelVersion` `demo-example`, 
 
 API responses use `Cache-Control: no-store`. Defaults allow CORS only from `http://localhost:5173` and `http://127.0.0.1:5173`, with no credentials. Override the comma-separated allowlist via `CORS_ALLOWED_ORIGINS`. Configure HTTPS at your deployment boundary. Do not enable request/response-body tracing for medical inputs.
 
+## Run with Docker
+
+The only prerequisite is a running Docker with Compose v2, for example Docker Desktop. From the repository root:
+
+```sh
+docker compose up --build
+```
+
+The API listens on http://localhost:8080. The container uses the `onnx` profile and reads `model.onnx` and `metadata.json` from the local `model/` directory, which Git ignores. Without these files the service starts and answers 503 `MODEL_UNAVAILABLE`; after adding them, run `docker compose restart`.
+
+For the fixed demo example, macOS/Linux:
+
+```sh
+SPRING_PROFILES_ACTIVE=demo docker compose up --build
+```
+
+Windows PowerShell:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "demo"
+docker compose up --build
+```
+
+In PowerShell the variable stays set for the session; run `Remove-Item Env:SPRING_PROFILES_ACTIVE` to return to `onnx`. `PORT`, `MEDPREDICT_MODEL_VERSION`, `CORS_ALLOWED_ORIGINS` and `DEFAULT_LOCALE` can be overridden the same way. Stop the service with `docker compose down`. The image build skips tests; run them with `sh ./mvnw test`.
+
 ## Run the trained ONNX model
 
 Get the M2 bundle from the ML part of the project; it is not published in any repository yet. The directory must contain `model.onnx` and `metadata.json` from the same export:

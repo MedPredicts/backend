@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: .
+    image: medpredict-backend
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-onnx}
+      MEDPREDICT_MODEL_DIRECTORY: /app/model
+      MEDPREDICT_MODEL_VERSION: ${MEDPREDICT_MODEL_VERSION:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      DEFAULT_LOCALE: ${DEFAULT_LOCALE:-ru}
+    volumes:
+      - ./model:/app/model:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/api/v1/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
