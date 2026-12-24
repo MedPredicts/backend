@@ -33,7 +33,7 @@ The server uses Java 17, Spring Boot 3.5.16, Maven Wrapper, springdoc OpenAPI 2.
 | REST metadata and prediction contract, validation, localized errors, CORS and OpenAPI | Implemented |
 | Default provider | Unavailable; returns `503 MODEL_UNAVAILABLE` |
 | Explicit `demo` profile | Fixed synthetic example: 134.2 mmHg, version `demo-example` |
-| Explicit `onnx` profile | Runs the trained M2 bundle from `MEDPREDICT_MODEL_DIRECTORY`; the bundle itself is not stored in this repository |
+| Explicit `onnx` profile | Runs the trained M2 bundle from `MEDPREDICT_MODEL_DIRECTORY`; the bundle is stored in [ml-ai](https://github.com/MedPredicts/ml-ai/tree/main/artifacts/m2/bundle), not in this repository |
 | Liveness and model readiness endpoints | Implemented |
 | Accounts, saved predictions, M1/M3 endpoints and module selection | Not implemented |
 
@@ -123,6 +123,9 @@ Expected demo result: `predictedValue` 134.2 and `modelVersion` `demo-example`, 
 - `400` field errors: `{"error":"VALIDATION_ERROR","fields":[{"field":"age","message":"Обязательное поле"}]}`.
 - Malformed objects, duplicate keys, trailing JSON, or unknown keys: `400` `INVALID_REQUEST`, without echoing submitted values. Unknown field names cannot be returned in `fields` because the frontend rejects those responses.
 - Unavailable or invalid inference: `503` `MODEL_UNAVAILABLE`. No automatic fallback.
+- Error responses from API endpoints are always `application/json`, whatever `Accept` the client sends. A client that excludes JSON receives `406` `INVALID_REQUEST` instead of a prediction.
+
+The exported [openapi.json](docs/api/openapi.json) and [request/response examples](docs/api/README.md) for 200, 400 and 503 are stored in `docs/api/`.
 
 API responses use `Cache-Control: no-store`. Defaults allow CORS only from `http://localhost:5173` and `http://127.0.0.1:5173`, with no credentials. Override the comma-separated allowlist via `CORS_ALLOWED_ORIGINS`. Configure HTTPS at your deployment boundary. Do not enable request/response-body tracing for medical inputs.
 
@@ -153,11 +156,29 @@ In PowerShell the variable stays set for the session; run `Remove-Item Env:SPRIN
 
 ## Run the trained ONNX model
 
-Get the M2 bundle from the ML part of the project; it is not published in any repository yet. The directory must contain `model.onnx` and `metadata.json` from the same export:
+The current model is `MedPredict-SBP-mlp-v3`. Its bundle is stored in the ml-ai repository under [artifacts/m2/bundle](https://github.com/MedPredicts/ml-ai/tree/main/artifacts/m2/bundle): `model.onnx`, `metadata.json` and `golden.json` with 24 synthetic parity cases. The SHA-256 of `model.onnx` is `8b4effb5b8c7e581be0883cfe0f06ef4949d3b455d1ee11576ec34a5cf060486`; the backend compares the loaded file with the value in `metadata.json` at startup.
+
+Copy the bundle into the local `model/` directory, which Git ignores and the backend reads by default. From the backend repository root, with ml-ai cloned next to it:
+
+```sh
+git clone https://github.com/MedPredicts/ml-ai.git ../ml-ai
+mkdir -p model
+cp ../ml-ai/artifacts/m2/bundle/* model/
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/MedPredicts/ml-ai.git ..\ml-ai
+New-Item -ItemType Directory -Force model
+Copy-Item ..\ml-ai\artifacts\m2\bundle\* model\
+```
+
+Start the backend with the `onnx` profile. Both variables are optional: the first selects another directory, the second pins the exact version:
 
 ```sh
 export MEDPREDICT_MODEL_DIRECTORY=/absolute/path/to/m2-bundle
-export MEDPREDICT_MODEL_VERSION=MedPredict-SBP-mlp-v2 # optional exact version pin; use the exported version
+export MEDPREDICT_MODEL_VERSION=MedPredict-SBP-mlp-v3
 sh mvnw spring-boot:run -Dspring-boot.run.profiles=onnx
 ```
 

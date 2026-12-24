@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 @Tag(name = "Predictions", description = "Model metadata and explicit prediction requests")
 @ApiResponses({
+        @ApiResponse(responseCode = "406", description = "The Accept header excludes JSON; the error body is still JSON",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
         @ApiResponse(responseCode = "503", description = "Model unavailable or incompatible metadata/output",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class),
                         examples = @ExampleObject(value = "{\"error\":\"MODEL_UNAVAILABLE\",\"message\":\"No trained model is configured.\"}"))),

@@ -1,0 +1,63 @@
+{
+  "indicatorName": "Систолическое давление — оценка текущего значения",
+  "unit": "мм рт. ст.",
+  "decimalPlaces": 1,
+  "modelVersion": "MedPredict-SBP-mlp-v3",
+  "fields": [
+    {
+      "key": "age",
+      "label": "Возраст",
+      "type": "number",
+      "required": true,
+      "unit": "лет",
+      "min": 18.0,
+      "max": 80.0,
+      "integer": true
+    },
+    {
+      "key": "sex",
+      "label": "Пол",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "value": "male",
+          "label": "Мужской"
+        },
+        {
+          "value": "female",
+          "label": "Женский"
+        }
+      ]
+    },
+    {
+      "key": "bmi",
+      "label": "Индекс массы тела",
+      "type": "number",
+      "required": true,
+      "unit": "кг/м²",
+      "min": 15.4,
+      "max": 74.8
+    },
+    {
+      "key": "totalCholesterol",
+      "label": "Общий холестерин",
+      "type": "number",
+      "required": true,
+      "unit": "ммоль/л",
+      "min": 1.97,
+      "max": 11.53
+    },
+    {
+      "key": "glucose",
+      "label": "Глюкоза плазмы натощак",
+      "type": "number",
+      "required": true,
+      "unit": "ммоль/л",
+      "min": 2.61,
+      "max": 25.0
+    }
+  ],
+  "predictionType": "estimated_current_measurement",
+  "demo": false
+}

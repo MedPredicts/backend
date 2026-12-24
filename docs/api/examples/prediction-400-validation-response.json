@@ -1,0 +1,21 @@
+{
+  "error": "VALIDATION_ERROR",
+  "fields": [
+    {
+      "field": "totalCholesterol",
+      "message": "A finite number is required."
+    },
+    {
+      "field": "glucose",
+      "message": "This field is required."
+    },
+    {
+      "field": "age",
+      "message": "The value does not meet the field constraints."
+    },
+    {
+      "field": "sex",
+      "message": "Select a valid option."
+    }
+  ]
+}
